@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>BIX TECH — Secure Digital Vault</title>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <link rel="manifest" href="manifest.json"/>
+  <meta name="theme-color" content="#07090d"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body>
+<div class="noise" aria-hidden="true"></div>
+
+<!-- Anti-screenshot overlay -->
+<div id="secOverlay" class="sec-overlay" role="alertdialog" aria-modal="true">
+  <div class="sec-inner">
+    <span class="sec-big-icon">⚡</span>
+    <h2 id="secTitle">CONTENT PROTECTED</h2>
+    <p id="secMsg">Screen capture attempt detected.<br/>Return to BIX TECH to continue.</p>
+    <span class="attempt-pill" id="attemptPill">Attempt: 0 / 3</span>
+  </div>
+</div>
+
+<div id="toast" class="toast" role="alert" aria-live="polite"></div>
+
+<!-- ══════ NAVBAR ══════ -->
+<nav class="navbar">
+  <div class="nav-inner">
+    <a href="index.html" class="brand">
+      <span class="bix">BIX</span><span class="tech">TECH</span>
+      <span class="brand-sub">SECURE VAULT</span>
+    </a>
+    <ul class="nav-links">
+      <li><a href="#store">Store</a></li>
+      <li><a href="#security">Security</a></li>
+      <li><a href="#how">How It Works</a></li>
+      <li><a href="admin.html" target="_blank" rel="noopener" class="nav-admin">Admin ↗</a></li>
+    </ul>
+    <div class="nav-auth">
+      <button class="btn-ghost" onclick="openModal('loginModal')">Sign In</button>
+      <button class="btn-gold"  onclick="openModal('signupModal')">Get Access</button>
+    </div>
+    <button class="hamburger" id="hamburger" onclick="toggleNav()" aria-label="Toggle menu" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+  <div class="mobile-nav" id="mobileNav">
+    <a href="#store"    onclick="toggleNav()">Store</a>
+    <a href="#security" onclick="toggleNav()">Security</a>
+    <a href="#how"      onclick="toggleNav()">How It Works</a>
+    <a href="admin.html" target="_blank" rel="noopener">Admin Panel ↗</a>
+    <button class="btn-gold full" onclick="openModal('signupModal');toggleNav()">Get Access</button>
+  </div>
+</nav>
+
+<!-- ══════ HERO ══════ -->
+<section class="hero" id="home">
+  <div class="hero-grid"  aria-hidden="true"></div>
+  <div class="hero-glow"  aria-hidden="true"></div>
+  <div class="hero-left">
+    <div class="eyebrow-badge"><span aria-hidden="true">🛡</span>MILITARY-GRADE CONTENT PROTECTION</div>
+    <h1>THE DIGITAL<br/><span class="gold">VAULT</span><br/>FOR CREATORS</h1>
+    <p class="hero-p">Sell videos, PDFs, images &amp; documents with zero-leak security.<br/>
+      Hardware DRM · Dynamic watermarks · One-tap MoMo from <strong>250 XAF</strong>.</p>
+    <div class="hero-cta">
+      <button class="btn-gold lg" onclick="openModal('signupModal')">Start Selling — Free</button>
+      <a href="#store" class="btn-ghost lg">Browse Content ↓</a>
+    </div>
+    <div class="hero-stats">
+      <div class="hs"><span class="hs-v">250</span><span class="hs-l">XAF Min. Price</span></div>
+      <div class="hs-sep"></div>
+      <div class="hs"><span class="hs-v">0</span><span class="hs-l">Data Leaks</span></div>
+      <div class="hs-sep"></div>
+      <div class="hs"><span class="hs-v">100%</span><span class="hs-l">MoMo Secure</span></div>
+    </div>
+  </div>
+  <div class="hero-right" aria-hidden="true">
+    <div class="vault-card">
+      <div class="vc-top">
+        <span class="drm-chip">🛡 PROTECTED</span>
+        <span class="type-chip">VIDEO</span>
+      </div>
+      <div class="vc-screen">
+        <div class="vc-spin">⬡</div>
+        <div class="vc-lbl">DRM Active</div>
+        <div class="vc-wm">USER#4821 USER#4821 USER#4821 USER#4821 USER#4821</div>
+      </div>
+      <div class="vc-foot">
+        <span class="vc-price">1,500 XAF</span>
+        <button class="quick-buy" onclick="openModal('loginModal')">⚡ Buy Now</button>
+      </div>
+    </div>
+    <div class="float-badge f1">🔒 Screenshot Blocked</div>
+    <div class="float-badge f2">💰 682613312</div>
+    <div class="float-badge f3">🎯 DRM Active</div>
+  </div>
+</section>
+
+<!-- ══════ STORE ══════ -->
+<section class="outer-section store-bg" id="store">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div class="eyebrow">MARKETPLACE</div>
+      <h2>PREMIUM <span class="gold">CONTENT</span></h2>
+      <p>All content is DRM-protected. Screenshots disabled. Purchases tied to your account.</p>
+    </div>
+    <div class="filter-bar" role="group" aria-label="Filter content by type">
+      <button class="filter active" data-filter="all">All</button>
+      <button class="filter" data-filter="video">🎬 Videos</button>
+      <button class="filter" data-filter="pdf">📄 PDFs</button>
+      <button class="filter" data-filter="image">🖼 Images</button>
+      <button class="filter" data-filter="doc">📝 Documents</button>
+    </div>
+    <div class="content-grid" id="contentGrid" role="list"></div>
+  </div>
+</section>
+
+<!-- ══════ SECURITY ══════ -->
+<section class="outer-section" id="security">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div class="eyebrow">ANTI-PIRACY</div>
+      <h2>ZERO-LEAK <span class="gold">ARCHITECTURE</span></h2>
+      <p>Enterprise-grade protection across every layer of the stack.</p>
+    </div>
+    <div class="sec-grid">
+      <div class="sec-card"><span class="sec-ico">📺</span><h3>Hardware DRM</h3><p>Widevine/FairPlay communicates with device hardware. Screen recorders show a black screen automatically.</p><span class="sec-tag">VIDEO</span></div>
+      <div class="sec-card"><span class="sec-ico">👁</span><h3>Invisible Mask</h3><p>A moving overlay confuses screen-capture algorithms on all PDFs and images rendered via Canvas.</p><span class="sec-tag">PDF / IMAGE</span></div>
+      <div class="sec-card"><span class="sec-ico">💧</span><h3>Forensic Watermark</h3><p>Every frame branded with the buyer's ID and timestamp. Photo it with another phone — identity burns in.</p><span class="sec-tag">ALL FILES</span></div>
+      <div class="sec-card"><span class="sec-ico">🔐</span><h3>Encrypted Sandbox</h3><p>Files stored in IndexedDB in encrypted form. Raw files never appear in the Downloads folder.</p><span class="sec-tag">ALL FILES</span></div>
+      <div class="sec-card"><span class="sec-ico">🚨</span><h3>Blur on Focus-Loss</h3><p>Switch tabs or open a screenshot tool and content blurs instantly, logging the attempt in real time.</p><span class="sec-tag">REAL-TIME</span></div>
+      <div class="sec-card"><span class="sec-ico">🤖</span><h3>Fraud Detection</h3><p>Three screenshot attempts triggers automatic account freeze with instant admin notification.</p><span class="sec-tag">ADMIN ALERT</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ HOW IT WORKS ══════ -->
+<section class="outer-section store-bg" id="how">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div class="eyebrow">PROCESS</div>
+      <h2>ONE-TAP <span class="gold">PURCHASE</span></h2>
+    </div>
+    <div class="steps">
+      <div class="step"><span class="step-n">01</span><h3>Choose Content</h3><p>Browse the marketplace. Every item shows a 🛡 Secure Badge.</p></div>
+      <div class="step-arr" aria-hidden="true">→</div>
+      <div class="step"><span class="step-n">02</span><h3>Tap Quick Buy</h3><p>Hit ⚡ Buy Now — from 250 XAF. No cart needed.</p></div>
+      <div class="step-arr" aria-hidden="true">→</div>
+      <div class="step"><span class="step-n">03</span><h3>MoMo PIN Prompt</h3><p>Confirm with your MoMo PIN. Funds settle at merchant 682613312.</p></div>
+      <div class="step-arr" aria-hidden="true">→</div>
+      <div class="step"><span class="step-n">04</span><h3>Instant Access</h3><p>Content unlocked in your Vault. DRM activates immediately.</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ COMPARISON ══════ -->
+<section class="outer-section">
+  <div class="section-wrap">
+    <div class="section-head">
+      <div class="eyebrow">ADVANTAGE</div>
+      <h2>WHY <span class="gold">BIX TECH</span> DOMINATES</h2>
+    </div>
+    <div class="table-scroll">
+      <table class="cmp-table">
+        <thead><tr><th>Feature</th><th>Competitor Sites</th><th class="gold-col">BIX TECH</th></tr></thead>
+        <tbody>
+          <tr><td>Minimum Price</td>  <td class="dim">Usually 1,000+ XAF</td>       <td class="good gold-col">⚡ 250 XAF Micro-sales</td></tr>
+          <tr><td>Asset Security</td> <td class="dim">Easy to record</td>            <td class="good gold-col">🛡 Hardware-Level DRM Blackout</td></tr>
+          <tr><td>Accountability</td> <td class="dim">Anonymous users</td>           <td class="good gold-col">💧 Forensic Watermarks</td></tr>
+          <tr><td>Payment Flow</td>   <td class="dim">Complex multi-step cart</td>  <td class="good gold-col">📱 One-Tap MoMo (682613312)</td></tr>
+          <tr><td>Fraud Detection</td><td class="dim">None</td>                      <td class="good gold-col">🤖 Auto-freeze after 3 attempts</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ══════ FOOTER ══════ -->
+<footer class="footer">
+  <div class="footer-inner">
+    <div class="footer-brand">
+      <div class="brand"><span class="bix">BIX</span><span class="tech">TECH</span></div>
+      <p>The most secure digital content marketplace in Cameroon.</p>
+      <p class="momo-line">💳 MoMo Merchant: <strong>682613312</strong></p>
+    </div>
+    <nav class="footer-col"><h4>Platform</h4><a href="#store">Store</a><a href="#" onclick="openModal('loginModal');return false">My Vault</a><a href="#">Sell Content</a></nav>
+    <nav class="footer-col"><h4>Security</h4><a href="#security">DRM Policy</a><a href="#">Anti-Piracy</a><a href="#">Terms</a></nav>
+    <nav class="footer-col"><h4>Support</h4><a href="#">Help Center</a><a href="#">Contact</a><a href="admin.html" target="_blank">Admin Panel</a></nav>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2026 BIX TECH. All content is DRM-protected.</span>
+    <span class="footer-sec">🛡 ZERO-LEAK PLATFORM</span>
+  </div>
+</footer>
+
+<!-- ══════ MODALS ══════ -->
+
+<!-- Pay Modal -->
+<div class="modal-overlay" id="payModal" onclick="closeModalOutside(event,'payModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('payModal')" aria-label="Close">✕</button>
+    <div class="modal-head"><span class="modal-ico">🛡</span><h2>QUICK BUY</h2><p>Secure MoMo Transaction · 682613312</p></div>
+    <div class="pay-rows">
+      <div class="pay-row"><span>Content</span><span id="payName">—</span></div>
+      <div class="pay-row"><span>Price</span><span class="gold" id="payPrice">—</span></div>
+      <div class="pay-row"><span>Merchant</span><span class="mono">682613312</span></div>
+      <div class="pay-row"><span>Security</span><span class="good">🛡 DRM Enabled</span></div>
+    </div>
+    <div class="fg"><label for="momoNum">Mobile Money Number</label><input type="tel" id="momoNum" placeholder="6XX XXX XXX" maxlength="9"/></div>
+    <button class="btn-gold full" id="payBtn" onclick="processPay()">⚡ Confirm Payment</button>
+    <p class="modal-note">You will receive a PIN prompt from MTN/Orange MoMo.</p>
+  </div>
+</div>
+
+<!-- Success Modal -->
+<div class="modal-overlay" id="successModal" onclick="closeModalOutside(event,'successModal')">
+  <div class="modal-box center">
+    <span class="success-ico">✅</span>
+    <h2>PAYMENT SUCCESSFUL</h2>
+    <p>Content unlocked and added to your Secure Vault.</p>
+    <div class="pay-rows" style="margin-top:16px">
+      <div class="pay-row"><span>Transaction ID</span><span class="mono" id="txnId">BIX-00000</span></div>
+      <div class="pay-row"><span>DRM Status</span><span class="good">🛡 Active</span></div>
+    </div>
+    <button class="btn-gold full" style="margin-top:16px" onclick="closeModal('successModal');window.location.href='dashboard.html'">Open My Vault →</button>
+  </div>
+</div>
+
+<!-- Login Modal -->
+<div class="modal-overlay" id="loginModal" onclick="closeModalOutside(event,'loginModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('loginModal')" aria-label="Close">✕</button>
+    <div class="modal-head"><h2>SIGN IN</h2><p>BIX TECH Secure Vault</p></div>
+    <div class="fg"><label for="loginId">Email or Phone</label><input type="text" id="loginId" placeholder="you@email.com or 6XXXXXXXX" autocomplete="username"/></div>
+    <div class="fg"><label for="loginPw">Password</label><input type="password" id="loginPw" placeholder="••••••••" autocomplete="current-password"/></div>
+    <p class="field-error" id="loginErr" aria-live="polite"></p>
+    <button class="btn-gold full" onclick="doLogin()">Sign In</button>
+    <p class="modal-note">No account? <a href="#" onclick="switchModal('loginModal','signupModal')">Create one free →</a></p>
+  </div>
+</div>
+
+<!-- Signup Modal -->
+<div class="modal-overlay" id="signupModal" onclick="closeModalOutside(event,'signupModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('signupModal')" aria-label="Close">✕</button>
+    <div class="modal-head"><h2>CREATE ACCOUNT</h2><p>Join the Secure Vault</p></div>
+    <div class="fg"><label for="signupName">Full Name</label><input type="text" id="signupName" placeholder="Your Name" autocomplete="name"/></div>
+    <div class="fg"><label for="signupEmail">Email</label><input type="email" id="signupEmail" placeholder="you@email.com" autocomplete="email"/></div>
+    <div class="fg"><label for="signupPhone">Phone (MoMo)</label><input type="tel" id="signupPhone" placeholder="6XX XXX XXX" autocomplete="tel"/></div>
+    <div class="fg"><label for="signupPw">Password</label><input type="password" id="signupPw" placeholder="Min. 6 characters" autocomplete="new-password"/></div>
+    <button class="btn-gold full" onclick="doSignup()">Create Free Account</button>
+    <p class="modal-note">Already have an account? <a href="#" onclick="switchModal('signupModal','loginModal')">Sign in →</a></p>
+  </div>
+</div>
+
+<!-- Viewer Modal -->
+<div class="modal-overlay" id="viewerModal" onclick="closeModalOutside(event,'viewerModal')">
+  <div class="modal-box wide">
+    <button class="modal-x" onclick="closeModal('viewerModal')" aria-label="Close">✕</button>
+    <div class="viewer-head">
+      <span id="viewerTitle" class="viewer-title">Content</span>
+      <span class="drm-chip">🛡 DRM ACTIVE</span>
+    </div>
+    <div class="viewer-body" id="viewerBody"></div>
+    <div class="viewer-wm" id="viewerWm" aria-hidden="true"></div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Admin Panel — BIX TECH</title>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="dash-body">
+
+<div id="adminToast" class="toast" role="alert" aria-live="polite"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand"><span class="bix">BIX</span><span class="tech">TECH</span></div>
+    <div class="sidebar-sub">ADMIN CONSOLE</div>
+    <span class="admin-badge-pill">ADMINISTRATOR</span>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">DASHBOARD</div>
+    <button class="s-nav active" onclick="showPanel('overview',this)"><span>📊</span>Overview</button>
+    <button class="s-nav" onclick="showPanel('revenue',this)"><span>💰</span>Revenue</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">CONTENT</div>
+    <button class="s-nav" onclick="showPanel('upload',this)"><span>⬆️</span>Upload File</button>
+    <button class="s-nav" onclick="showPanel('files',this)"><span>📁</span>Manage Files</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">USERS &amp; SECURITY</div>
+    <button class="s-nav" onclick="showPanel('users',this)"><span>👥</span>Users</button>
+    <button class="s-nav" onclick="showPanel('fraud',this)">
+      <span>🚨</span>Fraud Alerts
+      <span class="red-badge" id="fraudCount">1</span>
+    </button>
+    <button class="s-nav" onclick="showPanel('transactions',this)"><span>📋</span>Transactions</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">SYSTEM</div>
+    <button class="s-nav" onclick="showPanel('settings',this)"><span>⚙️</span>Settings</button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="admin-identity">
+      <div class="admin-avatar">SA</div>
+      <div><div class="admin-name">Super Admin</div><div class="admin-role">OWNER</div></div>
+    </div>
+    <a href="index.html" class="s-nav sign-out-link"><span>🚪</span>Back to Site</a>
+  </div>
+</aside>
+
+<!-- ══════ MAIN ══════ -->
+<div class="dash-main">
+
+  <!-- Topbar -->
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle sidebar"><span></span><span></span><span></span></button>
+    <span class="topbar-title" id="topbarTitle">OVERVIEW</span>
+    <div class="topbar-right">
+      <button class="btn-gold sm" onclick="showPanel('upload',null)">+ Upload</button>
+    </div>
+  </div>
+
+  <!-- Fraud bar -->
+  <div class="fraud-bar" id="fraudBar">
+    🚨 <strong>FRAUD ALERT:</strong> User "Fatima Bello" made 2 screenshot attempts.
+    <button class="btn-danger sm" onclick="freezeFromBar('USR002')">Freeze Account</button>
+    <button class="icon-btn" onclick="hideFraudBar()" aria-label="Dismiss">✕</button>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- ── OVERVIEW ── -->
+    <div class="panel active" id="panel-overview">
+      <div class="kpi-row">
+        <div class="kpi-card"><div class="kpi-label">TOTAL REVENUE</div><div class="kpi-value gold" id="kpiRevenue">—</div><div class="kpi-sub">This month</div></div>
+        <div class="kpi-card"><div class="kpi-label">USERS</div><div class="kpi-value" id="kpiUsers">—</div><div class="kpi-sub">Registered</div></div>
+        <div class="kpi-card"><div class="kpi-label">FILES</div><div class="kpi-value" id="kpiFiles">—</div><div class="kpi-sub">Active in store</div></div>
+        <div class="kpi-card"><div class="kpi-label">TRANSACTIONS</div><div class="kpi-value">12</div><div class="kpi-sub">This month</div></div>
+        <div class="kpi-card"><div class="kpi-label">FRAUD ALERTS</div><div class="kpi-value" id="kpiFraud" style="color:var(--warn)">—</div><div class="kpi-sub">Needs attention</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">REVENUE THIS WEEK (XAF)</div>
+        <div class="chart-bars" id="weekChart"></div>
+      </div>
+      <div class="mini-row">
+        <div class="mini-card"><div class="mini-label">TOP SELLER</div><div><strong>Complete Forex Masterclass</strong><br/><span class="gold mono sm-text">1,500 XAF · 6 sales</span></div></div>
+        <div class="mini-card"><div class="mini-label">MERCHANT ID</div><div class="gold mono" style="font-size:1.2rem">682613312</div></div>
+        <div class="mini-card"><div class="mini-label">DRM STATUS</div><div class="good">✅ All systems operational<br/><span class="dim sm-text">Widevine · Canvas · IndexedDB</span></div></div>
+      </div>
+      <div class="panel-section-title">RECENT TRANSACTIONS</div>
+      <div class="table-scroll"><table id="recentTxnTable" class="d-table"></table></div>
+    </div>
+
+    <!-- ── REVENUE ── -->
+    <div class="panel" id="panel-revenue">
+      <div class="kpi-row" style="grid-template-columns:repeat(3,1fr)">
+        <div class="kpi-card"><div class="kpi-label">TODAY</div><div class="kpi-value gold">4,750</div><div class="kpi-sub">XAF collected</div></div>
+        <div class="kpi-card"><div class="kpi-label">THIS MONTH</div><div class="kpi-value gold">48,250</div><div class="kpi-sub">XAF · 12 transactions</div></div>
+        <div class="kpi-card"><div class="kpi-label">ALL TIME</div><div class="kpi-value gold">142,900</div><div class="kpi-sub">XAF total</div></div>
+      </div>
+      <div class="chart-card">
+        <div class="chart-title">MONTHLY BREAKDOWN (XAF)</div>
+        <div class="chart-bars" id="monthChart"></div>
+      </div>
+      <div class="panel-section-title">ALL TRANSACTIONS</div>
+      <div class="table-scroll"><table id="allTxnTable" class="d-table"></table></div>
+    </div>
+
+    <!-- ── UPLOAD ── -->
+    <div class="panel" id="panel-upload">
+      <div class="upload-layout">
+        <div>
+          <div class="upload-zone" id="uploadZone"
+               ondragover="event.preventDefault();this.classList.add('dz-over')"
+               ondragleave="this.classList.remove('dz-over')"
+               ondrop="handleDrop(event)">
+            <div id="dzIcon" class="dz-icon">📁</div>
+            <p id="dzText">Drag &amp; drop file here</p>
+            <p>or <label class="upload-link" for="fileInput">browse to upload</label></p>
+            <input type="file" id="fileInput" accept="video/*,application/pdf,image/*,.docx,.doc" onchange="handleFileSelect(event)" style="display:none"/>
+            <p class="muted sm-text">MP4 · PDF · JPG · PNG · DOCX · Max 500 MB</p>
+          </div>
+        </div>
+        <div class="upload-form">
+          <div class="fg"><label>Title</label><input type="text" id="upTitle" placeholder="Content title"/></div>
+          <div class="fg"><label>Description</label><textarea id="upDesc" rows="3" placeholder="Describe your content…"></textarea></div>
+          <div class="form-row">
+            <div class="fg">
+              <label>Price (XAF)</label>
+              <select id="upPrice" onchange="toggleCustom()">
+                <option value="250">250 XAF</option>
+                <option value="500">500 XAF</option>
+                <option value="1000">1,000 XAF</option>
+                <option value="custom">Custom…</option>
+              </select>
+            </div>
+            <div class="fg" id="customGroup" style="display:none">
+              <label>Custom Price</label>
+              <input type="number" id="upCustom" placeholder="Min. 250" min="250"/>
+            </div>
+          </div>
+          <div class="toggle-row">
+            <span>Anti-Screenshot Protection</span>
+            <label class="toggle"><input type="checkbox" id="upAnti" checked onchange="syncLabel(this,'upAntiLbl')"/><span class="t-slider"></span></label>
+            <span class="t-lbl good" id="upAntiLbl">ENABLED</span>
+          </div>
+          <div class="toggle-row">
+            <span>Dynamic Watermark</span>
+            <label class="toggle"><input type="checkbox" id="upWm" checked/><span class="t-slider"></span></label>
+            <span class="t-lbl good">ENABLED</span>
+          </div>
+          <div class="toggle-row">
+            <span>Hardware DRM (EME)</span>
+            <label class="toggle"><input type="checkbox" id="upDrm" checked/><span class="t-slider"></span></label>
+            <span class="t-lbl good">ENABLED</span>
+          </div>
+          <button class="btn-gold full" onclick="doUpload()">⚡ Upload &amp; Protect Content</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── FILES ── -->
+    <div class="panel" id="panel-files">
+      <div class="panel-toolbar">
+        <span class="muted" id="fileLbl">8 files</span>
+        <button class="btn-gold sm" onclick="showPanel('upload',null)">+ Upload New</button>
+      </div>
+      <div class="files-grid" id="filesGrid"></div>
+    </div>
+
+    <!-- ── USERS ── -->
+    <div class="panel" id="panel-users">
+      <div class="panel-toolbar">
+        <input class="search-box" type="text" placeholder="🔍 Search users…" oninput="filterUsers(this.value)" aria-label="Search users"/>
+      </div>
+      <div class="table-scroll">
+        <table class="d-table">
+          <thead><tr><th>USER</th><th>PURCHASES</th><th>SPENT (XAF)</th><th>ATTEMPTS</th><th>STATUS</th><th>ACTIONS</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── FRAUD ── -->
+    <div class="panel" id="panel-fraud">
+      <div class="panel-section-title">FRAUD &amp; SECURITY ALERTS</div>
+      <div id="fraudList"></div>
+    </div>
+
+    <!-- ── TRANSACTIONS ── -->
+    <div class="panel" id="panel-transactions">
+      <div class="table-scroll">
+        <table class="d-table">
+          <thead><tr><th>TXN ID</th><th>USER</th><th>CONTENT</th><th>AMOUNT</th><th>DATE</th><th>STATUS</th></tr></thead>
+          <tbody id="txnsBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- ── SETTINGS ── -->
+    <div class="panel" id="panel-settings">
+      <div class="settings-grid">
+        <div class="settings-card">
+          <h3>Payment Settings</h3>
+          <div class="fg"><label>MoMo Merchant Number</label><input type="text" value="682613312" readonly class="gold"/></div>
+          <div class="fg"><label>Minimum Price (XAF)</label><input type="number" value="250" min="100"/></div>
+          <div class="fg"><label>Webhook URL (Production)</label><input type="text" placeholder="https://your-backend.com/momo/webhook"/></div>
+          <button class="btn-gold" onclick="showAdminToast('Payment settings saved!','good')">Save Settings</button>
+        </div>
+        <div class="settings-card">
+          <h3>Security Defaults</h3>
+          <div class="toggle-row"><span>DRM on all uploads</span><label class="toggle"><input type="checkbox" checked/><span class="t-slider"></span></label><span class="t-lbl good">ON</span></div>
+          <div class="toggle-row"><span>Forensic watermarks</span><label class="toggle"><input type="checkbox" checked/><span class="t-slider"></span></label><span class="t-lbl good">ON</span></div>
+          <div class="toggle-row"><span>Auto-freeze on 3 attempts</span><label class="toggle"><input type="checkbox" checked/><span class="t-slider"></span></label><span class="t-lbl good">ON</span></div>
+          <div class="toggle-row"><span>Blur on focus loss</span><label class="toggle"><input type="checkbox" checked/><span class="t-slider"></span></label><span class="t-lbl good">ON</span></div>
+          <div class="fg" style="margin-top:10px"><label>Max Screenshot Attempts</label>
+            <select><option>1</option><option>2</option><option selected>3</option><option>5</option></select>
+          </div>
+          <button class="btn-gold" onclick="showAdminToast('Security settings saved!','good')">Save Settings</button>
+        </div>
+        <div class="settings-card">
+          <h3>Admin Password</h3>
+          <div class="fg"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="fg"><label>New Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="fg"><label>Confirm New Password</label><input type="password" placeholder="••••••••"/></div>
+          <button class="btn-gold" onclick="showAdminToast('Password updated!','good')">Update Password</button>
+        </div>
+        <div class="settings-card">
+          <h3>Platform Info</h3>
+          <div class="mono sm-text" style="line-height:2.2;color:var(--text2)">
+            Version: <span style="color:var(--text)">BIX TECH v1.0</span><br/>
+            DRM: <span class="good">Widevine EME ✅</span><br/>
+            PDF Engine: <span class="good">Canvas Renderer ✅</span><br/>
+            Anti-Piracy: <span class="good">Active ✅</span><br/>
+            Merchant: <span class="gold">682613312</span><br/>
+            Min. Price: <span style="color:var(--text)">250 XAF</span><br/>
+            Host: <span style="color:var(--text)">GitHub Pages</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dash-content -->
+</div><!-- /dash-main -->
+
+<!-- Edit Modal -->
+<div class="modal-overlay" id="editModal" onclick="closeModalOutside(event,'editModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('editModal')" aria-label="Close">✕</button>
+    <div class="modal-title">Edit File</div>
+    <div class="fg"><label>Title</label><input type="text" id="editTitle"/></div>
+    <div class="fg">
+      <label>Price (XAF)</label>
+      <select id="editPrice">
+        <option value="250">250 XAF</option>
+        <option value="500">500 XAF</option>
+        <option value="1000">1,000 XAF</option>
+        <option value="2000">2,000 XAF</option>
+      </select>
+    </div>
+    <div class="toggle-row">
+      <span>Anti-Screenshot Protection</span>
+      <label class="toggle"><input type="checkbox" id="editProtect" checked onchange="syncLabel(this,'editProtLbl')"/><span class="t-slider"></span></label>
+      <span class="t-lbl good" id="editProtLbl">ENABLED</span>
+    </div>
+    <div class="form-row" style="margin-top:18px">
+      <button class="btn-ghost full" onclick="closeModal('editModal')">Cancel</button>
+      <button class="btn-gold full" onclick="saveEdit()">Save Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal-overlay" id="deleteModal" onclick="closeModalOutside(event,'deleteModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('deleteModal')" aria-label="Close">✕</button>
+    <div class="modal-title" style="color:var(--bad)">⚠ Delete File?</div>
+    <p style="color:var(--text2);margin-bottom:8px">Delete <strong id="deleteFileName"></strong>?</p>
+    <p class="sm-text muted">This cannot be undone. Users who purchased will lose access.</p>
+    <div class="form-row" style="margin-top:20px">
+      <button class="btn-ghost full" onclick="closeModal('deleteModal')">Cancel</button>
+      <button class="btn-danger full" onclick="confirmDelete()">Delete Permanently</button>
+    </div>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script src="assets/js/admin.js"></script>
+</body>
+</html>

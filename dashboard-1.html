@@ -1,0 +1,365 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>My Vault — BIX TECH</title>
+  <link rel="stylesheet" href="assets/css/styles.css"/>
+  <link rel="preconnect" href="https://fonts.googleapis.com"/>
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Syne:wght@400;600;800&family=JetBrains+Mono:wght@300;400;700&display=swap" rel="stylesheet"/>
+</head>
+<body class="dash-body">
+
+<div id="dashToast" class="toast" role="alert" aria-live="polite"></div>
+<div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
+
+<!-- Anti-screenshot overlay -->
+<div id="secOverlay" class="sec-overlay" role="alertdialog">
+  <div class="sec-inner">
+    <span class="sec-big-icon">⚡</span>
+    <h2 id="secTitle">CONTENT PROTECTED</h2>
+    <p id="secMsg">Screen capture attempt detected.<br/>Return to BIX TECH to continue.</p>
+    <span class="attempt-pill" id="attemptPill">Attempt: 0 / 3</span>
+  </div>
+</div>
+
+<!-- ══════ SIDEBAR ══════ -->
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-logo">
+    <div class="brand"><span class="bix">BIX</span><span class="tech">TECH</span></div>
+    <div class="sidebar-sub">MY VAULT</div>
+    <span class="user-badge-pill" id="userBadge">MEMBER</span>
+  </div>
+
+  <div class="nav-group">
+    <div class="nav-group-label">DASHBOARD</div>
+    <button class="s-nav active" onclick="showDash('overview',this)"><span>🏠</span>Overview</button>
+    <button class="s-nav" onclick="showDash('vault',this)"><span>🔐</span>My Vault</button>
+    <button class="s-nav" onclick="showDash('browse',this)"><span>🛒</span>Browse Store</button>
+  </div>
+  <div class="nav-group">
+    <div class="nav-group-label">ACCOUNT</div>
+    <button class="s-nav" onclick="showDash('activity',this)"><span>📋</span>Activity Log</button>
+    <button class="s-nav" onclick="showDash('profile',this)"><span>👤</span>Profile</button>
+    <button class="s-nav" onclick="showDash('security',this)"><span>🛡</span>Security</button>
+  </div>
+
+  <div class="sidebar-bottom">
+    <div class="admin-identity">
+      <div class="admin-avatar" id="userAvatar">?</div>
+      <div><div class="admin-name" id="userNameSidebar">Loading…</div><div class="admin-role">MEMBER</div></div>
+    </div>
+    <a href="index.html" class="s-nav sign-out-link" onclick="sessionStorage.removeItem('bixUser')"><span>🚪</span>Sign Out</a>
+  </div>
+</aside>
+
+<!-- ══════ MAIN ══════ -->
+<div class="dash-main">
+  <div class="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Toggle menu"><span></span><span></span><span></span></button>
+    <span class="topbar-title" id="topbarTitle">OVERVIEW</span>
+    <div class="topbar-right">
+      <button class="btn-gold sm" onclick="showDash('browse',null)">+ Buy Content</button>
+    </div>
+  </div>
+
+  <div class="dash-content">
+
+    <!-- ── OVERVIEW ── -->
+    <div class="panel active" id="dash-overview">
+      <div class="kpi-row" style="grid-template-columns:repeat(4,1fr)">
+        <div class="kpi-card"><div class="kpi-label">PURCHASES</div><div class="kpi-value gold" id="statPurchases">3</div><div class="kpi-sub">Items owned</div></div>
+        <div class="kpi-card"><div class="kpi-label">XAF SPENT</div><div class="kpi-value" id="statSpent">2,750</div><div class="kpi-sub">Total invested</div></div>
+        <div class="kpi-card"><div class="kpi-label">DRM STATUS</div><div class="kpi-value good" style="font-size:1.1rem">✅ Active</div><div class="kpi-sub">Protection on</div></div>
+        <div class="kpi-card"><div class="kpi-label">SS ATTEMPTS</div><div class="kpi-value" id="statSS">0</div><div class="kpi-sub">This session</div></div>
+      </div>
+      <div class="panel-section-title">RECENTLY PURCHASED</div>
+      <div class="vault-grid" id="recentVault"></div>
+      <div class="panel-section-title" style="margin-top:32px">RECOMMENDED FOR YOU</div>
+      <div class="vault-grid" id="recommendGrid"></div>
+    </div>
+
+    <!-- ── MY VAULT ── -->
+    <div class="panel" id="dash-vault">
+      <div class="panel-toolbar">
+        <span class="muted" id="vaultCount">3 items owned</span>
+      </div>
+      <div class="vault-grid" id="vaultGrid"></div>
+    </div>
+
+    <!-- ── BROWSE STORE ── -->
+    <div class="panel" id="dash-browse">
+      <div class="filter-bar" role="group" style="justify-content:flex-start;margin-bottom:24px">
+        <button class="filter active" data-filter="all">All</button>
+        <button class="filter" data-filter="video">🎬 Videos</button>
+        <button class="filter" data-filter="pdf">📄 PDFs</button>
+        <button class="filter" data-filter="image">🖼 Images</button>
+        <button class="filter" data-filter="doc">📝 Documents</button>
+      </div>
+      <div class="content-grid" id="dashContentGrid"></div>
+    </div>
+
+    <!-- ── ACTIVITY ── -->
+    <div class="panel" id="dash-activity">
+      <div class="panel-section-title">PURCHASE HISTORY</div>
+      <div class="activity-list" id="activityList"></div>
+    </div>
+
+    <!-- ── PROFILE ── -->
+    <div class="panel" id="dash-profile">
+      <div class="settings-grid" style="max-width:700px">
+        <div class="settings-card">
+          <h3>Personal Info</h3>
+          <div class="fg"><label>Full Name</label><input type="text" id="profName" placeholder="Your Name"/></div>
+          <div class="fg"><label>Email</label><input type="email" id="profEmail" placeholder="you@email.com"/></div>
+          <div class="fg"><label>Phone (MoMo)</label><input type="tel" id="profPhone" placeholder="6XX XXX XXX"/></div>
+          <button class="btn-gold" onclick="saveProfile()">Save Changes</button>
+        </div>
+        <div class="settings-card">
+          <h3>Change Password</h3>
+          <div class="fg"><label>Current Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="fg"><label>New Password</label><input type="password" placeholder="••••••••"/></div>
+          <div class="fg"><label>Confirm New Password</label><input type="password" placeholder="••••••••"/></div>
+          <button class="btn-gold" onclick="showToast('Password updated!','good')">Update Password</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── SECURITY ── -->
+    <div class="panel" id="dash-security">
+      <div class="settings-grid" style="max-width:700px">
+        <div class="settings-card">
+          <h3>Protection Status</h3>
+          <div style="display:flex;flex-direction:column;gap:12px;font-size:.83rem">
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span>Hardware DRM</span><span class="good">✅ Active</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span>Forensic Watermark</span><span class="good">✅ Active</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span>Screenshot Guard</span><span class="good">✅ Active</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--border)"><span>Blur on Focus-Loss</span><span class="good">✅ Active</span></div>
+            <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 0"><span>Screenshot Attempts This Session</span><span class="warn" id="secSS">0 / 3</span></div>
+          </div>
+        </div>
+        <div class="settings-card">
+          <h3>Active Sessions</h3>
+          <div style="font-size:.82rem;color:var(--text2)">
+            <div style="padding:10px 0;border-bottom:1px solid var(--border)">
+              <div style="display:flex;justify-content:space-between"><span>Current Session</span><span class="good">● Active</span></div>
+              <div class="dim sm-text" style="margin-top:4px">This device · Just now</div>
+            </div>
+          </div>
+          <button class="btn-danger" style="margin-top:16px;width:100%" onclick="sessionStorage.removeItem('bixUser');window.location.href='index.html'">Sign Out All Devices</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /dash-content -->
+</div><!-- /dash-main -->
+
+<!-- Viewer Modal -->
+<div class="modal-overlay" id="viewerModal" onclick="closeModalOutside(event,'viewerModal')">
+  <div class="modal-box wide">
+    <button class="modal-x" onclick="closeModal('viewerModal')" aria-label="Close">✕</button>
+    <div class="viewer-head">
+      <span id="viewerTitle" class="viewer-title">Content</span>
+      <span class="drm-chip">🛡 DRM ACTIVE</span>
+    </div>
+    <div class="viewer-body" id="viewerBody" style="display:flex;align-items:center;justify-content:center;min-height:280px;color:var(--text2);font-size:.9rem;flex-direction:column;gap:12px">
+      <span style="font-size:3rem">🛡</span>
+      <span>Secure Viewer — DRM Active</span>
+      <span class="dim sm-text">Content is watermarked with your account ID.</span>
+    </div>
+    <div class="viewer-wm" id="viewerWm" aria-hidden="true"></div>
+  </div>
+</div>
+
+<!-- Pay Modal (for Browse tab) -->
+<div class="modal-overlay" id="payModal" onclick="closeModalOutside(event,'payModal')">
+  <div class="modal-box">
+    <button class="modal-x" onclick="closeModal('payModal')" aria-label="Close">✕</button>
+    <div class="modal-head"><span class="modal-ico">🛡</span><h2>QUICK BUY</h2><p>Secure MoMo · 682613312</p></div>
+    <div class="pay-rows">
+      <div class="pay-row"><span>Content</span><span id="payName">—</span></div>
+      <div class="pay-row"><span>Price</span><span class="gold" id="payPrice">—</span></div>
+      <div class="pay-row"><span>Merchant</span><span class="mono">682613312</span></div>
+      <div class="pay-row"><span>Security</span><span class="good">🛡 DRM Enabled</span></div>
+    </div>
+    <div class="fg"><label for="momoNum">Mobile Money Number</label><input type="tel" id="momoNum" placeholder="6XX XXX XXX" maxlength="9"/></div>
+    <button class="btn-gold full" id="payBtn" onclick="processPay()">⚡ Confirm Payment</button>
+    <p class="modal-note">You will receive a PIN prompt from MTN/Orange MoMo.</p>
+  </div>
+</div>
+
+<div class="modal-overlay" id="successModal" onclick="closeModalOutside(event,'successModal')">
+  <div class="modal-box center">
+    <span class="success-ico">✅</span>
+    <h2>PAYMENT SUCCESSFUL</h2>
+    <p>Content added to your Vault.</p>
+    <div class="pay-rows" style="margin-top:16px">
+      <div class="pay-row"><span>TXN ID</span><span class="mono" id="txnId">BIX-00000</span></div>
+      <div class="pay-row"><span>DRM</span><span class="good">🛡 Active</span></div>
+    </div>
+    <button class="btn-gold full" style="margin-top:16px" onclick="closeModal('successModal')">Back to Vault</button>
+  </div>
+</div>
+
+<script src="assets/js/app.js"></script>
+<script>
+/* ── DASHBOARD INIT ── */
+const OWNED_IDS = [1, 2, 5]; // mock: items the user has purchased
+
+document.addEventListener('DOMContentLoaded', () => {
+  initDashUser();
+  renderVault();
+  renderDashBrowse();
+  renderActivity();
+  populateProfile();
+
+  /* Wire filter buttons in browse tab */
+  document.querySelectorAll('#dash-browse .filter').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('#dash-browse .filter').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      renderDashBrowse(btn.dataset.filter);
+    });
+  });
+});
+
+function initDashUser() {
+  const user = BIX_USER || { name: 'Guest', id: 'USR-XXXXX' };
+  const initials = (user.name || 'G').slice(0,2).toUpperCase();
+  const el = document.getElementById('userAvatar');
+  const nm = document.getElementById('userNameSidebar');
+  const bd = document.getElementById('userBadge');
+  if (el) el.textContent = initials;
+  if (nm) nm.textContent = user.name;
+  if (bd) bd.textContent = 'MEMBER';
+}
+
+function showDash(name, btn) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.s-nav').forEach(b => b.classList.remove('active'));
+  const panel = document.getElementById('dash-' + name);
+  if (panel) panel.classList.add('active');
+  if (btn)   btn.classList.add('active');
+  const title = document.getElementById('topbarTitle');
+  if (title) title.textContent = name.toUpperCase();
+  closeSidebar();
+}
+
+function renderVault() {
+  const owned = CATALOG.filter(c => OWNED_IDS.includes(c.id));
+  const T     = { video:'🎬', pdf:'📄', doc:'📝', image:'🖼' };
+
+  const makeCard = (item) => `
+    <div class="vault-item">
+      <div class="vault-thumb">
+        ${T[item.type]||'📦'}
+        <span class="c-drm-tag">🛡 DRM</span>
+      </div>
+      <div class="vault-body">
+        <div class="vault-title">${item.title}</div>
+        <div class="vault-meta">${item.type.toUpperCase()} · ${item.price.toLocaleString()} XAF</div>
+        <button class="btn-gold sm full" onclick="openViewer('${item.title}')">Open Secure Viewer</button>
+      </div>
+    </div>`;
+
+  const vg = document.getElementById('vaultGrid');
+  const rv = document.getElementById('recentVault');
+  const rc = document.getElementById('recommendGrid');
+  const vc = document.getElementById('vaultCount');
+
+  if (vg)  vg.innerHTML  = owned.map(makeCard).join('');
+  if (rv)  rv.innerHTML  = owned.slice(0,3).map(makeCard).join('');
+  if (vc)  vc.textContent = owned.length + ' items owned';
+
+  /* Recommendations = items not owned */
+  const recs = CATALOG.filter(c => !OWNED_IDS.includes(c.id)).slice(0,4);
+  if (rc) rc.innerHTML = recs.map(item => `
+    <div class="vault-item">
+      <div class="vault-thumb" style="font-size:2.5rem">${T[item.type]||'📦'}</div>
+      <div class="vault-body">
+        <div class="vault-title">${item.title}</div>
+        <div class="vault-meta">${item.price.toLocaleString()} XAF</div>
+        <button class="btn-ghost sm full" onclick="openBuy(${item.id})">⚡ Buy Now</button>
+      </div>
+    </div>`).join('');
+}
+
+function renderDashBrowse(filter) {
+  const grid = document.getElementById('dashContentGrid');
+  if (!grid) return;
+  const items = filter && filter !== 'all'
+    ? CATALOG.filter(c => c.type === filter)
+    : CATALOG;
+  const T = { video:'🎬', pdf:'📄', doc:'📝', image:'🖼' };
+  grid.innerHTML = items.map(item => {
+    const owned = OWNED_IDS.includes(item.id);
+    return `
+      <div class="c-card">
+        <div class="c-thumb">
+          ${T[item.type]||'📦'}
+          ${item.protected ? '<span class="c-drm-tag">🛡 DRM</span>' : '<span class="c-open-tag">⚠ BASIC</span>'}
+        </div>
+        <div class="c-body">
+          <div class="c-title">${item.title}</div>
+          <div class="c-desc">${item.desc}</div>
+          <div class="c-foot">
+            <span class="c-price">${item.price.toLocaleString()} <small style="opacity:.6;font-size:.65em">XAF</small></span>
+            ${owned
+              ? `<button class="btn-ghost sm" onclick="openViewer('${item.title}')">✅ Open</button>`
+              : `<button class="btn-gold sm" onclick="openBuy(${item.id})">⚡ Buy Now</button>`}
+          </div>
+        </div>
+      </div>`;
+  }).join('');
+}
+
+function renderActivity() {
+  const list = document.getElementById('activityList');
+  if (!list) return;
+  const acts = [
+    { icon:'💳', title:'Purchased: Complete Forex Masterclass', sub:'1,500 XAF · TXN BIX-10021', time:'Mar 1, 2025' },
+    { icon:'👁',  title:'Viewed: BEPC Maths Guide 2025',        sub:'Session: 22 min',             time:'Mar 1, 2025' },
+    { icon:'💳', title:'Purchased: BEPC Maths Guide 2025',      sub:'500 XAF · TXN BIX-10018',   time:'Feb 27, 2025' },
+    { icon:'💳', title:'Purchased: Premium Logo Pack Vol. 3',   sub:'250 XAF · TXN BIX-10019',   time:'Feb 26, 2025' },
+    { icon:'🔒', title:'Account created',                        sub:'Welcome to BIX TECH Vault',  time:'Feb 20, 2025' },
+  ];
+  list.innerHTML = acts.map(a => `
+    <div class="activity-item">
+      <span class="activity-icon">${a.icon}</span>
+      <div class="activity-info">
+        <div style="font-weight:600;font-size:.85rem">${a.title}</div>
+        <div class="dim sm-text">${a.sub}</div>
+      </div>
+      <span class="activity-time">${a.time}</span>
+    </div>`).join('');
+}
+
+function populateProfile() {
+  const user = BIX_USER || {};
+  const n = document.getElementById('profName');
+  const e = document.getElementById('profEmail');
+  const p = document.getElementById('profPhone');
+  if (n) n.value = user.name  || '';
+  if (e) e.value = user.email || '';
+  if (p) p.value = user.phone || '';
+}
+
+function saveProfile() {
+  const user = BIX_USER || {};
+  user.name  = document.getElementById('profName')?.value  || user.name;
+  user.email = document.getElementById('profEmail')?.value || user.email;
+  user.phone = document.getElementById('profPhone')?.value || user.phone;
+  sessionStorage.setItem('bixUser', JSON.stringify(user));
+  showToast('Profile saved!', 'good');
+}
+
+function openViewer(title) {
+  const el = document.getElementById('viewerTitle');
+  if (el) el.textContent = title;
+  applyWatermarks();
+  openModal('viewerModal');
+}
+</script>
+</body>
+</html>

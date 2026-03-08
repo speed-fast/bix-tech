@@ -1,0 +1,24 @@
+# Node
+node_modules/
+npm-debug.log*
+.npm
+
+# Java / Spring
+target/
+*.class *.jar *.war
+.gradle/ build/
+
+# IDE
+.idea/ .vscode/ *.iml *.suo *.sw?
+
+# OS
+.DS_Store Thumbs.db
+
+# Secrets
+.env .env.* *.pem *.key secrets.yml
+
+# Logs
+logs/ *.log
+
+# Large media uploads (store externally e.g. S3, Cloudflare R2)
+frontend/assets/uploads/
